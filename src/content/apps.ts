@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { Bird, Bomb, Ghost, Heart, Hexagon, Layers, TreeDeciduous, TreePalm, VenetianMask } from 'lucide-react';
+import { Bird, Bomb, Club, Ghost, Heart, Hexagon, Layers, Spade, TreeDeciduous, TreePalm, VenetianMask } from 'lucide-react';
 
 /**
  * Everything hosted on GitHub Pages under DragonKyro.
@@ -18,6 +18,8 @@ export interface HostedApp {
   /** A Lucide icon, or a short text glyph. */
   icon?: LucideIcon;
   glyph?: string;
+  /** Draw the icon filled rather than outlined. */
+  solid?: boolean;
   /** 0–360, drives the icon gradient. */
   hue: number;
   /** 'offline' = Pages is enabled but nothing is served yet. Hidden until you delete this line. */
@@ -92,12 +94,37 @@ export const hostedApps: HostedApp[] = [
     category: 'Cards & tiles',
     icon: Bomb,
     hue: 300,
-    status: 'offline', // Hidden: Pages is on, but the last deploy workflow failed.
+  },
+  {
+    repo: 'Bridge-Master',
+    title: 'Bridge Master',
+    blurb: '540 declarer-play deals against defenders who fight back.',
+    category: 'Trainers',
+    icon: Spade,
+    solid: true,
+    hue: 225,
+  },
+  {
+    repo: 'Poker',
+    title: 'Poker',
+    blurb: 'GTO hold’em: preflop ranges and flop spots from its own solver.',
+    category: 'Trainers',
+    icon: Club,
+    solid: true,
+    hue: 50,
+  },
+  {
+    repo: 'BlackJack',
+    title: 'Blackjack',
+    blurb: 'Basic strategy, Hi-Lo counting, bet spreads and a full table.',
+    category: 'Trainers',
+    glyph: '21',
+    hue: 145,
   },
   {
     repo: 'social-deduction',
     title: 'Social Deduction',
-    blurb: 'Werewolf, Avalon, Secret Hitler, Coup — plus sims hunting for GTO plays.',
+    blurb: 'Werewolf, Avalon, Secret Hitler and Coup, with GTO-hunting sims.',
     category: 'Party',
     icon: VenetianMask,
     hue: 275,

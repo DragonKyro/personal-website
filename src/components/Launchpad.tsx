@@ -166,7 +166,7 @@ function AppTile({ app, index }: { app: ResolvedApp; index: number }) {
       style={{ '--i': Math.min(index, 12) } as CSSProperties}
     >
       <div className="tile__top">
-        <AppIcon icon={app.icon} glyph={app.glyph} hue={app.hue} className="tile__icon" />
+        <AppIcon icon={app.icon} glyph={app.glyph} solid={app.solid} hue={app.hue} className="tile__icon" />
         <ArrowUpRight className="tile__arrow" aria-hidden />
       </div>
       <h3 className="tile__title">

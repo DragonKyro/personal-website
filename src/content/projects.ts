@@ -17,7 +17,7 @@ export interface Project {
   /** Screenshot in /public (e.g. "work/catan.png"). Without one, a generated cover is used. */
   image?: string;
   /** Generated cover: 'launchpad' renders a mini grid of your hosted apps. */
-  cover: 'launchpad' | { icon: LucideIcon; hue: number };
+  cover: 'launchpad' | { icon: LucideIcon; hue: number; solid?: boolean };
 }
 
 const gh = (repo: string) => `https://github.com/DragonKyro/${repo}`;
@@ -44,11 +44,13 @@ export const projects: Project[] = [
   },
   {
     title: 'Bridge Master',
-    summary: 'Software for studying the play of the cards in contract bridge.',
-    tags: ['Python'],
+    summary:
+      'Declarer-play training on the 540 Bridge Master deals. Defenders use a double-dummy solver to punish any line but the best.',
+    tags: ['TypeScript', 'WebAssembly'],
     year: '2026',
+    live: 'https://dragonkyro.github.io/Bridge-Master/',
     source: gh('Bridge-Master'),
-    cover: { icon: Spade, hue: 210 },
+    cover: { icon: Spade, hue: 225, solid: true },
   },
   {
     // PLACEHOLDER copy — say what the robot did and which part you owned.

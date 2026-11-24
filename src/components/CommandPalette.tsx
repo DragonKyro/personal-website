@@ -80,7 +80,7 @@ export function CommandPalette() {
       group: 'Apps',
       label: app.title,
       hint: app.category,
-      icon: <AppIcon icon={app.icon} glyph={app.glyph} hue={app.hue} size={22} />,
+      icon: <AppIcon icon={app.icon} glyph={app.glyph} solid={app.solid} hue={app.hue} size={22} />,
       keywords: [app.repo, app.blurb, app.category],
       run: ({ newTab }) => go(app.url, newTab),
     }));

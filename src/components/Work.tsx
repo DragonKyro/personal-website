@@ -90,18 +90,18 @@ function Cover({ cover }: { cover: Project['cover'] }) {
         <div className="cover__icons">
           {apps.map((app, i) => (
             <span key={app.repo} className="cover__icon" style={{ '--i': i } as CSSProperties}>
-              <AppIcon icon={app.icon} glyph={app.glyph} hue={app.hue} size={52} />
+              <AppIcon icon={app.icon} glyph={app.glyph} solid={app.solid} hue={app.hue} size={52} />
             </span>
           ))}
         </div>
       </div>
     );
   }
-  const { icon: Icon, hue } = cover;
+  const { icon: Icon, hue, solid } = cover;
   return (
     <div className="cover cover--glyph" style={{ '--hue': hue } as CSSProperties}>
-      <Icon className="cover__bg-icon" strokeWidth={1} aria-hidden />
-      <AppIcon icon={Icon} hue={hue} size={56} className="cover__badge" />
+      <Icon className="cover__bg-icon" strokeWidth={1} fill={solid ? 'currentColor' : 'none'} aria-hidden />
+      <AppIcon icon={Icon} hue={hue} solid={solid} size={56} className="cover__badge" />
     </div>
   );
 }
