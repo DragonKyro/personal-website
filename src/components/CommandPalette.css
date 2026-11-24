@@ -52,8 +52,7 @@
   overflow: hidden;
   border: 1px solid var(--border-strong);
   border-radius: 16px;
-  background: color-mix(in oklab, var(--bg-elev) 92%, transparent);
-  backdrop-filter: blur(20px);
+  background: color-mix(in oklab, var(--bg-elev) 96%, transparent);
   box-shadow:
     0 30px 80px -20px rgb(0 0 0 / 0.55),
     0 0 0 1px rgb(0 0 0 / 0.05);

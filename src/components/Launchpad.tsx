@@ -5,7 +5,7 @@ import { type ResolvedApp, useHostedApps } from '../lib/github';
 import { useInView, useSpotlight } from '../lib/motion';
 import { searchScore, timeAgo } from '../lib/text';
 import { AppIcon } from './AppIcon';
-import { GitHubIcon, Reveal, SectionHeading } from './ui';
+import { GitHubIcon, Reveal, SectionHeading, SpotlightRing } from './ui';
 import './Launchpad.css';
 
 /**
@@ -165,6 +165,7 @@ function AppTile({ app, index }: { app: ResolvedApp; index: number }) {
       data-spotlight
       style={{ '--i': Math.min(index, 12) } as CSSProperties}
     >
+      <SpotlightRing />
       <div className="tile__top">
         <AppIcon icon={app.icon} glyph={app.glyph} solid={app.solid} hue={app.hue} className="tile__icon" />
         <ArrowUpRight className="tile__arrow" aria-hidden />

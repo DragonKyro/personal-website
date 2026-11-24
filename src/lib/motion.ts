@@ -40,32 +40,68 @@ export function useInView<T extends Element>(rootMargin = '0px 0px -12% 0px') {
   return [ref, inView] as const;
 }
 
+/** Glow radius on card borders, and the size of the .spotlight__blob it's scaled from. */
+const GLOW_R = 224;
+const BLOB_PX = 64;
+const SPOTLIGHT_REACH = GLOW_R + 40;
+const PARKED = 'translate3d(-9999px, -9999px, 0)';
+
 /**
- * Cursor-following glow across a group of cards. Every `[data-spotlight]` child gets
- * --mx/--my relative to itself, so neighbouring cards' borders light up too.
+ * Cursor-following glow across a group of cards (see .spotlight in global.css). For every
+ * `[data-spotlight]` card within reach, the glow inside its border ring is moved with a
+ * transform, so nothing repaints. Only the hovered card gets --mx/--my, for its inner wash.
+ * All rects are read before anything is written, so there's no layout thrash.
  */
 export function useSpotlight<T extends HTMLElement>() {
   const ref = useRef<T>(null);
   useEffect(() => {
     const root = ref.current;
     if (!root || !hasFinePointer()) return;
+    const lit = new Set<HTMLElement>();
+    const blobOf = (card: HTMLElement) => card.querySelector<HTMLElement>('.spotlight__blob');
+    const park = (card: HTMLElement) => {
+      const blob = blobOf(card);
+      if (blob) blob.style.transform = PARKED;
+      lit.delete(card);
+    };
+    const scale = (GLOW_R * 2) / BLOB_PX;
     const { handler, cancel } = throttled((e) => {
-      root.querySelectorAll<HTMLElement>('[data-spotlight]').forEach((el) => {
-        const r = el.getBoundingClientRect();
-        el.style.setProperty('--mx', `${e.clientX - r.left}px`);
-        el.style.setProperty('--my', `${e.clientY - r.top}px`);
+      const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-spotlight]'));
+      const rects = cards.map((el) => el.getBoundingClientRect()); // read phase
+      const hovered = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-spotlight]') : null;
+      cards.forEach((card, i) => {
+        const r = rects[i];
+        const x = e.clientX - r.left;
+        const y = e.clientY - r.top;
+        const near =
+          x > -SPOTLIGHT_REACH && x < r.width + SPOTLIGHT_REACH && y > -SPOTLIGHT_REACH && y < r.height + SPOTLIGHT_REACH;
+        if (near) {
+          const blob = blobOf(card);
+          if (blob) blob.style.transform = `translate3d(${x - GLOW_R}px, ${y - GLOW_R}px, 0) scale(${scale})`;
+          lit.add(card);
+        } else if (lit.has(card)) park(card);
+        if (card === hovered) {
+          card.style.setProperty('--mx', `${x}px`);
+          card.style.setProperty('--my', `${y}px`);
+        }
       });
     });
+    const onLeave = () => lit.forEach(park);
     root.addEventListener('pointermove', handler);
+    root.addEventListener('pointerleave', onLeave);
     return () => {
       root.removeEventListener('pointermove', handler);
+      root.removeEventListener('pointerleave', onLeave);
       cancel();
     };
   }, []);
   return ref;
 }
 
-/** Subtle 3D tilt toward the cursor. Sets --rx/--ry; CSS applies the transform. */
+/**
+ * Subtle 3D tilt toward the cursor. Writes the transform directly (a CSS variable would
+ * cascade a style recalc through the whole card on every move); CSS supplies the transition.
+ */
 export function useTilt<T extends HTMLElement>(maxDeg = 5) {
   const ref = useRef<T>(null);
   useEffect(() => {
@@ -75,13 +111,11 @@ export function useTilt<T extends HTMLElement>(maxDeg = 5) {
       const r = el.getBoundingClientRect();
       const px = (e.clientX - r.left) / r.width - 0.5;
       const py = (e.clientY - r.top) / r.height - 0.5;
-      el.style.setProperty('--rx', `${(-py * maxDeg).toFixed(2)}deg`);
-      el.style.setProperty('--ry', `${(px * maxDeg).toFixed(2)}deg`);
+      el.style.transform = `perspective(1000px) rotateX(${(-py * maxDeg).toFixed(2)}deg) rotateY(${(px * maxDeg).toFixed(2)}deg)`;
     });
     const reset = () => {
       cancel();
-      el.style.setProperty('--rx', '0deg');
-      el.style.setProperty('--ry', '0deg');
+      el.style.transform = '';
     };
     el.addEventListener('pointermove', handler);
     el.addEventListener('pointerleave', reset);

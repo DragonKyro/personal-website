@@ -58,6 +58,15 @@ export function SectionHeading({
   );
 }
 
+/** Border glow for a `.spotlight` card; driven by useSpotlight(). Put it first inside the card. */
+export function SpotlightRing() {
+  return (
+    <span className="spotlight__ring" aria-hidden>
+      <span className="spotlight__blob" />
+    </span>
+  );
+}
+
 /* Brand marks aren't in Lucide, so these two are inline. */
 export function GitHubIcon(props: SVGProps<SVGSVGElement>) {
   return (

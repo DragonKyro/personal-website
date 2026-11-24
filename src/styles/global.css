@@ -86,7 +86,6 @@ body {
   font-feature-settings: 'ss01', 'cv11';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
   overflow-x: clip;
 }
 
@@ -290,9 +289,8 @@ section[id] {
 }
 
 .btn--ghost {
-  background: var(--surface);
+  background: color-mix(in oklab, var(--bg) 70%, var(--surface-2));
   border: 1px solid var(--border-strong);
-  backdrop-filter: blur(8px);
 }
 .btn--ghost:hover {
   background: var(--surface-2);
@@ -389,8 +387,12 @@ kbd,
 }
 
 /* ============================================================ spotlight card
-   A card inside a useSpotlight() container. The border and a soft inner wash
-   follow the cursor across the whole group. */
+   A card inside a useSpotlight() container. A glow follows the cursor along the borders of
+   every nearby card, and a soft wash follows it inside the hovered one.
+
+   The border ring is compositor-only: .spotlight__ring has a static 1px mask, and the glow
+   inside it (.spotlight__blob, a small gradient scaled up) is moved with transforms from
+   useSpotlight(), so moving the mouse never repaints the cards. */
 
 .spotlight {
   --mx: -999px;
@@ -401,7 +403,7 @@ kbd,
   background: var(--surface);
   border: 1px solid var(--border);
 }
-.spotlight::before,
+.spotlight__ring,
 .spotlight::after {
   content: '';
   position: absolute;
@@ -411,15 +413,28 @@ kbd,
   opacity: 0;
   transition: opacity 0.4s;
 }
-.spotlight::before {
+.spotlight__ring {
   z-index: 2;
   padding: 1px;
-  background: radial-gradient(320px circle at var(--mx) var(--my), color-mix(in oklab, var(--accent) 75%, transparent), transparent 70%);
+  overflow: hidden;
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
+}
+/* 64px gradient; useSpotlight() scales it to a 448px glow and moves it under the cursor. */
+.spotlight__blob {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--accent) 75%, transparent), transparent);
+  transform: translate3d(-9999px, -9999px, 0);
+  transform-origin: 0 0;
+  will-change: transform;
 }
 .spotlight::after {
   z-index: -1;
@@ -429,7 +444,7 @@ kbd,
     transparent 60%
   );
 }
-.spotlight-group:hover .spotlight::before {
+.spotlight-group:hover .spotlight__ring {
   opacity: 1;
 }
 .spotlight:hover::after {
@@ -438,20 +453,18 @@ kbd,
 
 /* ============================================================ reveal */
 
+/* Opacity + transform only, so reveals stay on the compositor while you scroll. */
 .reveal {
   opacity: 0;
   transform: translateY(18px);
-  filter: blur(6px);
   transition:
     opacity 0.9s var(--ease-out),
-    transform 0.9s var(--ease-out),
-    filter 0.9s var(--ease-out);
+    transform 0.9s var(--ease-out);
   transition-delay: var(--delay, 0ms);
 }
 .reveal.is-in {
   opacity: 1;
   transform: none;
-  filter: none;
 }
 
 /* ============================================================ motion off */
@@ -469,7 +482,6 @@ kbd,
     transition-delay: 0ms !important;
   }
   .reveal {
-    filter: none;
     transform: none;
   }
 }

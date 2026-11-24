@@ -5,14 +5,12 @@
   height: var(--nav-h);
   transition:
     background-color 0.3s,
-    border-color 0.3s,
-    backdrop-filter 0.3s;
+    border-color 0.3s;
   border-bottom: 1px solid transparent;
 }
 .nav.is-scrolled,
 .nav.is-open {
-  background: color-mix(in oklab, var(--bg) 72%, transparent);
-  backdrop-filter: blur(14px) saturate(1.4);
+  background: color-mix(in oklab, var(--bg) 92%, transparent);
   border-bottom-color: var(--border);
 }
 
@@ -21,7 +19,7 @@
   inset: auto 0 -1px;
   height: 1px;
   transform-origin: left;
-  transform: scaleX(var(--progress, 0));
+  transform: scaleX(0); /* set from Nav.tsx on scroll */
   background: linear-gradient(90deg, var(--accent), var(--accent-2));
   opacity: 0.9;
 }
@@ -174,8 +172,7 @@
   inset: calc(var(--banner-h) + var(--nav-h)) 0 0;
   z-index: 49;
   padding: 2rem var(--gutter);
-  background: color-mix(in oklab, var(--bg) 94%, transparent);
-  backdrop-filter: blur(20px);
+  background: color-mix(in oklab, var(--bg) 97%, transparent);
   opacity: 0;
   visibility: hidden;
   transition:

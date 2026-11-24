@@ -9,31 +9,49 @@ import './Hero.css';
 
 const delay = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties;
 
+/** Radius of the cursor spotlight on the dot grid; matches .hero__lit in Hero.css. */
+const LIT_R = 220;
+
 export function Hero() {
   const { season } = useSeason();
   const heroRef = useRef<HTMLElement>(null);
+  const litRef = useRef<HTMLDivElement>(null);
+  const litDotsRef = useRef<HTMLDivElement>(null);
   const ctaRef = useMagnetic<HTMLAnchorElement>(0.2);
   const status = season?.greeting ?? site.status;
 
-  // Feed the cursor position to CSS so the dot grid lights up around it.
+  // Light up the dot grid around the cursor. Rather than repainting a full-screen mask on
+  // every move, a small window (with its own static mask) follows the cursor and its dots
+  // layer counter-moves to stay aligned with the grid. Both are transforms, so nothing repaints.
   useEffect(() => {
     const hero = heroRef.current;
-    if (!hero || !hasFinePointer()) return;
+    const lit = litRef.current;
+    const dots = litDotsRef.current;
+    if (!hero || !lit || !dots || !hasFinePointer()) return;
     let frame = 0;
+    let last: PointerEvent | null = null;
+    let onScreen = true;
+    const update = () => {
+      frame = 0;
+      if (!last) return;
+      const r = hero.getBoundingClientRect();
+      const x = last.clientX - r.left;
+      const y = last.clientY - r.top;
+      lit.style.transform = `translate3d(${x - LIT_R}px, ${y - LIT_R}px, 0)`;
+      dots.style.transform = `translate3d(${LIT_R - x}px, ${LIT_R - y}px, 0)`;
+      if (!hero.dataset.pointer) hero.dataset.pointer = 'on';
+    };
     const onMove = (e: PointerEvent) => {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        const r = hero.getBoundingClientRect();
-        hero.style.setProperty('--hx', `${e.clientX - r.left}px`);
-        hero.style.setProperty('--hy', `${e.clientY - r.top}px`);
-        hero.dataset.pointer = 'on';
-      });
+      last = e;
+      if (onScreen && !frame) frame = requestAnimationFrame(update);
     };
     const onLeave = () => delete hero.dataset.pointer;
+    const io = new IntersectionObserver(([entry]) => (onScreen = entry.isIntersecting));
+    io.observe(hero);
     window.addEventListener('pointermove', onMove, { passive: true });
     document.documentElement.addEventListener('pointerleave', onLeave);
     return () => {
+      io.disconnect();
       window.removeEventListener('pointermove', onMove);
       document.documentElement.removeEventListener('pointerleave', onLeave);
       cancelAnimationFrame(frame);
@@ -45,8 +63,9 @@ export function Hero() {
       <div className="hero__bg" aria-hidden>
         <div className="hero__aurora hero__aurora--a" />
         <div className="hero__aurora hero__aurora--b" />
-        <div className="hero__grid">
-          <div className="hero__grid-lit" />
+        <div className="hero__grid" />
+        <div className="hero__lit" ref={litRef}>
+          <div className="hero__lit-dots" ref={litDotsRef} />
         </div>
         {season && <SeasonalEffect key={season.id} effect={season.effect} />}
       </div>

@@ -19,6 +19,8 @@ interface Particle {
   vr: number;
   phase: number;
   alpha: number;
+  /** Per-frame fade (0–1) by vertical position; multiplied into alpha when drawing. */
+  vis: number;
   color: string;
 }
 
@@ -41,6 +43,9 @@ interface Spec {
 }
 
 const TAU = Math.PI * 2;
+
+/** Vertical fade, 0–1 of hero height: in over the top 14% (under the nav), out from 55% to 98%. */
+const fade = (t: number) => 0.85 * (t < 0.14 ? Math.max(0, t / 0.14) : t > 0.55 ? Math.max(0, 1 - (t - 0.55) / 0.43) : 1);
 const rand = (min: number, max: number) => min + Math.random() * (max - min);
 const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
 
@@ -117,7 +122,7 @@ const SPECS: Record<Exclude<SeasonEffect, 'none'>, Spec> = {
     },
     draw: (ctx, p, t) => {
       const pulse = 0.35 + 0.65 * Math.max(0, Math.sin(t * 0.0021 + p.phase));
-      ctx.globalAlpha = p.alpha * pulse;
+      ctx.globalAlpha = p.alpha * p.vis * pulse;
       const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.size * 6);
       g.addColorStop(0, p.color);
       g.addColorStop(1, 'transparent');
@@ -171,7 +176,7 @@ const SPECS: Record<Exclude<SeasonEffect, 'none'>, Spec> = {
       }
       ctx.closePath();
       ctx.fill();
-      ctx.globalAlpha = Math.min(1, p.alpha * 2.2);
+      ctx.globalAlpha = Math.min(1, p.alpha * 2.2) * p.vis;
       ctx.fillStyle = '#18181b';
       ctx.beginPath();
       ctx.arc(p.x - s * 0.35, p.y - s * 0.05, s * 0.14, 0, TAU);
@@ -247,6 +252,7 @@ export function SeasonalEffect({ effect }: { effect: SeasonEffect }) {
     let running = false;
     let frame = 0;
     let last = 0;
+    const client = { x: -1e4, y: -1e4 };
     const pointer = { x: -1e4, y: -1e4 };
 
     const spawn = (p: Partial<Particle>, initial: boolean): Particle => {
@@ -261,6 +267,7 @@ export function SeasonalEffect({ effect }: { effect: SeasonEffect }) {
         vr: spec.spin ? rand(-spec.spin, spec.spin) : 0,
         phase: rand(0, TAU),
         alpha: rand(...spec.alpha),
+        vis: 1,
         color: pick(colors),
       });
       if (spec.step && !initial) p.y = rand(0, h); // wanderers fade in anywhere
@@ -268,7 +275,7 @@ export function SeasonalEffect({ effect }: { effect: SeasonEffect }) {
     };
 
     const resize = () => {
-      const dpr = Math.min(devicePixelRatio || 1, 2);
+      const dpr = Math.min(devicePixelRatio || 1, 1.5);
       const rect = canvas.getBoundingClientRect();
       w = rect.width;
       h = rect.height;
@@ -285,6 +292,9 @@ export function SeasonalEffect({ effect }: { effect: SeasonEffect }) {
       const dt = Math.min(0.05, (now - last) / 1000 || 0);
       last = now;
       ctx.clearRect(0, 0, w, h);
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = client.x - rect.left;
+      pointer.y = client.y - rect.top;
       for (const p of particles) {
         if (spec.step) spec.step(p, dt, now);
         else {
@@ -307,7 +317,9 @@ export function SeasonalEffect({ effect }: { effect: SeasonEffect }) {
         const out = p.y > h + 40 || p.y < -40 || p.x < -60 || p.x > w + 60;
         if (out) spawn(p, false);
 
-        ctx.globalAlpha = p.alpha;
+        p.vis = fade(p.y / h);
+        if (p.vis <= 0.01) continue;
+        ctx.globalAlpha = p.alpha * p.vis;
         ctx.fillStyle = p.color;
         spec.draw(ctx, p, now);
       }
@@ -331,9 +343,8 @@ export function SeasonalEffect({ effect }: { effect: SeasonEffect }) {
     });
     const ro = new ResizeObserver(resize);
     const onPointer = (e: PointerEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      pointer.x = e.clientX - rect.left;
-      pointer.y = e.clientY - rect.top;
+      client.x = e.clientX;
+      client.y = e.clientY;
     };
 
     resize();

@@ -22,7 +22,7 @@ export function Nav() {
       const y = scrollY;
       setScrolled(y > 12);
       const max = document.documentElement.scrollHeight - innerHeight;
-      progressRef.current?.style.setProperty('--progress', String(max > 0 ? Math.min(1, y / max) : 0));
+      if (progressRef.current) progressRef.current.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
     };
     const onScroll = () => {
       frame ||= requestAnimationFrame(update);

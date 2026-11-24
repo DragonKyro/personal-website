@@ -7,17 +7,21 @@
   background: color-mix(in oklab, var(--wip) 13%, var(--bg));
   color: var(--text);
   font-size: 0.825rem;
+  overflow: hidden;
   animation: wip-in 0.6s var(--ease-out) both;
 }
 [data-theme='light'] .wip-banner {
   --wip: #d97706;
 }
 
-/* Caution-tape stripe along the bottom edge. */
+/* Caution-tape stripe along the bottom edge. It's one stripe period wider than the banner
+   and slides by exactly that period, so the loop is seamless and compositor-only. */
 .wip-banner::after {
   content: '';
   position: absolute;
-  inset: auto 0 0;
+  bottom: 0;
+  left: -22.63px;
+  right: 0;
   height: 3px;
   background: repeating-linear-gradient(
     -45deg,
@@ -31,7 +35,7 @@
 
 @keyframes wip-tape {
   to {
-    background-position: 22.63px 0;
+    transform: translateX(22.63px);
   }
 }
 @keyframes wip-in {

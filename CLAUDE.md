@@ -27,10 +27,16 @@ Kyle Lui's personal site plus a launchpad linking every GitHub Pages project und
 - **Accent colours** derive from the OKLCH hues `--accent-h` / `--accent2-h`, which seasons set at runtime. Use `var(--accent)` / `var(--accent-2)`; never hardcode an accent colour. Per-app icon colours come from each app's `hue`.
 - **Seasonal styling** is limited to the accent hues and the hero particle canvas (`SeasonalEffect.tsx`). Keep it out of the content sections; the user doesn't want the theming to compete with the content.
 - **Motion.** Every animation must respect `prefers-reduced-motion`: the global CSS kill-switch covers CSS animations, and JS effects check `prefersReducedMotion()`. Pointer effects only run when `hasFinePointer()` is true. Throttle pointer and scroll handlers with rAF.
+- **Performance.** The user noticed lag, and profiling traced it to the patterns below. Keep animations compositor-only:
+  - Animate only `transform` and `opacity`. Never animate `filter`, `box-shadow`, `background-position`, or custom properties via `@property`. Looping effects use an oversized layer that moves or rotates (the portrait border, the WIP caution tape).
+  - Don't put a CSS `mask` or `opacity` on anything that redraws every frame. The particle fade is done inside the canvas.
+  - Don't put `backdrop-filter` over animated or scrolling content. The nav is a 92%-opaque bar for that reason.
+  - Per-frame JS writes `style.transform` directly. Don't set a CSS variable on an ancestor every frame, because it cascades a style recalc through the subtree. Read every rect first, then write.
+  - Cursor-following glows move small pre-rendered layers rather than repainting a gradient: see `.hero__lit` and `<SpotlightRing>` / `.spotlight__blob`.
 - **CSS order.** Import `global.css` first in the entry files so component CSS can override it.
 - **Top offsets.** The fixed nav, mobile sheet, sticky apps header and `scroll-margin-top` all add `var(--banner-h)`. It's 0 unless the work-in-progress banner (`site.wipBanner`, `WipBanner.tsx`) is showing. Anything new pinned to the top needs the same offset.
 - **Fixed-position children** of an element with `backdrop-filter` or `transform` get trapped by it. That's why the mobile `.nav-sheet` is rendered outside `<header>`.
-- **Spotlight groups.** `useSpotlight` attaches to a stable element. Don't put the ref on something that is re-keyed (the launchpad grid is re-keyed to replay its entrance animation).
+- **Spotlight groups.** `useSpotlight` attaches to a stable element. Don't put the ref on something that is re-keyed (the launchpad grid is re-keyed to replay its entrance animation). Each card needs `className="spotlight"`, `data-spotlight` and a `<SpotlightRing />` as its first child. Don't give the card `overflow: hidden`, because that clips the 1px ring; clip inner parts instead, as `.project__cover` does.
 - **Search.** `searchScore` requires every query word to match. Names are fuzzy-matched; long text is substring-only.
 
 ## Dependencies and the lockfile
@@ -45,3 +51,10 @@ GitHub Actions (`.github/workflows/deploy.yml`) builds on every push to `master`
 ## Verifying UI changes
 
 Chrome is installed at `C:/Program Files/Google/Chrome/Application/chrome.exe`. To screenshot or drive the built site, install `puppeteer-core` in a temp directory outside the repo, point it at that executable, and run it against `npm run preview` (`http://localhost:4173/personal-website/`). Check 390 px, 768 px and 1440 px widths, in both colour schemes.
+
+Puppeteer gotchas:
+
+- `screenshot({ clip })` takes page coordinates, but `boundingBox()` returns viewport coordinates. After scrolling, take full-viewport screenshots instead.
+- Tracing returns a `Uint8Array`. Decode it with `Buffer.from(buf).toString()`.
+
+For performance work, use `page.tracing` at `deviceScaleFactor: 2` and sum event durations per second. The useful events are `DirectRenderer::DrawFrame` (compositing), `RasterTask`, `UpdateLayoutTree` (style recalc), `Paint` and `FunctionCall`. Headless Chrome on this machine uses a software renderer, so the absolute numbers are inflated; compare before and after. To find which feature is responsible, inject a CSS override that switches it off (`page.addStyleTag`) and re-measure.

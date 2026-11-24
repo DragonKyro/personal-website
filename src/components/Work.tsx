@@ -5,7 +5,7 @@ import { type Project, projects } from '../content/projects';
 import { BASE, site } from '../content/site';
 import { useSpotlight, useTilt } from '../lib/motion';
 import { AppIcon } from './AppIcon';
-import { GitHubIcon, Reveal, SectionHeading } from './ui';
+import { GitHubIcon, Reveal, SectionHeading, SpotlightRing } from './ui';
 import './sections.css';
 
 export function Work() {
@@ -43,6 +43,7 @@ function ProjectCard({ project, featured }: { project: Project; featured: boolea
 
   return (
     <article ref={ref} className={`project spotlight ${featured ? 'project--featured' : ''}`} data-spotlight>
+      <SpotlightRing />
       <div className="project__cover">
         {image ? <img src={image} alt="" loading="lazy" /> : <Cover cover={project.cover} />}
       </div>

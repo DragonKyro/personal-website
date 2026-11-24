@@ -38,19 +38,26 @@
   letter-spacing: -0.01em;
 }
 .now__live {
+  position: relative;
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: #22c55e;
-  box-shadow: 0 0 0 0 rgb(34 197 94 / 0.5);
-  animation: pulse-ring 2.4s infinite;
 }
-@keyframes pulse-ring {
-  70% {
-    box-shadow: 0 0 0 7px rgb(34 197 94 / 0);
-  }
+/* Ping ring via transform + opacity (compositor-only), not an animated box-shadow. */
+.now__live::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
+  animation: now-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes now-ping {
+  75%,
   100% {
-    box-shadow: 0 0 0 0 rgb(34 197 94 / 0);
+    transform: scale(2.4);
+    opacity: 0;
   }
 }
 .now__updated {
@@ -84,24 +91,28 @@
 }
 
 .portrait {
-  --rx: 0deg;
-  --ry: 0deg;
+  position: relative;
+  isolation: isolate;
   aspect-ratio: 5 / 4;
   padding: 1px;
+  overflow: hidden;
   border-radius: var(--radius-lg);
-  background: conic-gradient(from var(--angle, 0deg), var(--accent), var(--accent-2), transparent 40%, transparent 60%, var(--accent));
-  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+  background: var(--border);
   transition: transform 0.5s var(--ease-out);
-  animation: spin-border 8s linear infinite;
 }
-@property --angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
+/* Light travelling around the 1px border. Rotating an oversized layer is compositor-only;
+   animating the gradient's angle instead would repaint the portrait every frame. */
+.portrait::before {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  z-index: -1;
+  background: conic-gradient(var(--accent), var(--accent-2), transparent 40%, transparent 60%, var(--accent));
+  animation: spin-border 8s linear infinite;
 }
 @keyframes spin-border {
   to {
-    --angle: 360deg;
+    transform: rotate(1turn);
   }
 }
 .portrait__inner {
@@ -191,13 +202,9 @@
 }
 
 .project {
-  --rx: 0deg;
-  --ry: 0deg;
   display: flex;
   flex-direction: column;
   height: 100%;
-  overflow: hidden;
-  transform: perspective(1200px) rotateX(var(--rx)) rotateY(var(--ry));
   transition:
     transform 0.5s var(--ease-out),
     border-color 0.3s;
@@ -206,6 +213,7 @@
   position: relative;
   height: 150px;
   overflow: hidden;
+  border-radius: calc(var(--radius-lg) - 1px) calc(var(--radius-lg) - 1px) 0 0;
   border-bottom: 1px solid var(--border);
 }
 .project--featured .project__cover {
@@ -351,15 +359,16 @@
 /* ================================================================ experience */
 
 .timeline {
-  --progress: 0;
   --rail-x: 11.5rem;
   position: relative;
+}
+.timeline__list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .timeline::before,
-.timeline::after {
+.timeline__fill {
   content: '';
   position: absolute;
   top: 0.6rem;
@@ -370,10 +379,11 @@
 .timeline::before {
   background: var(--border);
 }
-.timeline::after {
+/* Scaled from Experience.tsx as you scroll. */
+.timeline__fill {
   background: linear-gradient(to bottom, var(--accent), var(--accent-2));
   transform-origin: top;
-  transform: scaleY(var(--progress));
+  transform: scaleY(0);
 }
 
 .timeline__row {
