@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { Bird, Bomb, Club, Ghost, Heart, Hexagon, Layers, Spade, TreeDeciduous, TreePalm, VenetianMask } from 'lucide-react';
+import { Bird, Bomb, Club, Ghost, Heart, Hexagon, Layers, PartyPopper, Spade, TreeDeciduous, TreePalm, VenetianMask } from 'lucide-react';
 
 /**
  * Everything hosted on GitHub Pages under DragonKyro.
@@ -130,13 +130,20 @@ export const hostedApps: HostedApp[] = [
     hue: 275,
   },
   {
+    repo: 'party-games',
+    title: 'Party Games',
+    blurb: 'Fishbowl, Rank It, Sketch & Guess, Doodle Telephone and more.',
+    category: 'Party',
+    icon: PartyPopper,
+    hue: 75,
+  },
+  {
     repo: 'dating-sim',
-    title: 'Dating Sim',
-    blurb: 'What happens when you hook an AI up to a dating sim?',
+    title: 'Last Ferry',
+    blurb: 'An AI dating game: say anything, and Gemini plays the islanders.',
     category: 'Experiments',
     icon: Heart,
     hue: 335,
-    status: 'offline', // Hidden: Pages is on, but nothing has been deployed yet.
   },
   {
     repo: 'family-tree',
