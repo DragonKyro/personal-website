@@ -1,5 +1,20 @@
 import type { LucideIcon } from 'lucide-react';
-import { Bird, Bomb, Club, Ghost, Heart, Hexagon, Layers, PartyPopper, Spade, TreeDeciduous, TreePalm, VenetianMask } from 'lucide-react';
+import {
+  Bird,
+  Bomb,
+  Club,
+  Flag,
+  Ghost,
+  Heart,
+  Hexagon,
+  Layers,
+  PartyPopper,
+  Spade,
+  Swords,
+  TreeDeciduous,
+  TreePalm,
+  VenetianMask,
+} from 'lucide-react';
 
 /**
  * Everything hosted on GitHub Pages under DragonKyro.
@@ -120,6 +135,22 @@ export const hostedApps: HostedApp[] = [
     category: 'Trainers',
     glyph: '21',
     hue: 145,
+  },
+  {
+    repo: 'turn-based-game',
+    title: 'Gridfall',
+    blurb: 'Advance Wars-style tactics with fog of war and online play.',
+    category: 'Tactics',
+    icon: Flag,
+    hue: 105,
+  },
+  {
+    repo: 'turn-based-game-personalized',
+    title: 'Oath of Thorns',
+    blurb: 'A Fire Emblem-style tactics RPG with a branching story.',
+    category: 'Tactics',
+    icon: Swords,
+    hue: 15,
   },
   {
     repo: 'social-deduction',
