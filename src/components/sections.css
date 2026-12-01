@@ -127,10 +127,18 @@
     radial-gradient(70% 60% at 80% 90%, color-mix(in oklab, var(--accent-2) 18%, transparent), transparent),
     var(--bg-elev);
 }
+.portrait--photo {
+  aspect-ratio: 1;
+}
 .portrait__inner img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 55% 32%;
+  transition: transform 0.8s var(--ease-out);
+}
+.portrait:hover .portrait__inner img {
+  transform: scale(1.03);
 }
 .portrait__monogram {
   font-size: clamp(4rem, 9vw, 6.5rem);
@@ -319,41 +327,13 @@
 .cover__badge {
   transition: transform 0.6s var(--ease-spring);
 }
+.project--featured .cover__bg-icon {
+  width: 55%;
+  right: -6%;
+  bottom: -20%;
+}
 .project:hover .cover__badge {
   transform: translateY(-4px) rotate(-6deg) scale(1.06);
-}
-
-.cover--launchpad {
-  display: grid;
-  place-items: center;
-  background:
-    radial-gradient(70% 80% at 50% 0%, color-mix(in oklab, var(--accent) 22%, transparent), transparent 70%),
-    var(--bg-elev);
-}
-.cover__icons {
-  display: grid;
-  grid-template-columns: repeat(4, auto);
-  gap: clamp(0.75rem, 2vw, 1.25rem);
-  transform: rotate(-8deg) scale(1.05);
-  transition: transform 0.9s var(--ease-out);
-}
-.project:hover .cover__icons {
-  transform: rotate(-4deg) scale(1.12);
-}
-.cover__icon {
-  animation: bob 6s ease-in-out infinite;
-  animation-delay: calc(var(--i) * -0.55s);
-}
-.cover__icon .app-icon {
-  transition: transform 0.5s var(--ease-spring);
-}
-.project:hover .cover__icon:nth-child(odd) .app-icon {
-  transform: translateY(-6px);
-}
-@keyframes bob {
-  50% {
-    transform: translateY(-6px);
-  }
 }
 
 /* ================================================================ experience */
@@ -478,6 +458,19 @@
     transform: scale(1.15) translateY(-6%);
     opacity: 0.7;
   }
+}
+.contact__avatar {
+  position: relative;
+  display: block;
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 1.25rem;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow:
+    0 0 0 3px var(--bg-elev),
+    0 0 0 4px color-mix(in oklab, var(--accent) 55%, transparent),
+    0 12px 30px -10px color-mix(in oklab, var(--accent) 50%, transparent);
 }
 .contact__title {
   position: relative;

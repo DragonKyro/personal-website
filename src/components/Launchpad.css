@@ -8,46 +8,6 @@
   margin-bottom: 1.5rem;
 }
 
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  height: 34px;
-  padding: 0 0.85rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  transition:
-    background-color 0.25s,
-    color 0.25s,
-    border-color 0.25s,
-    transform 0.3s var(--ease-spring);
-}
-.chip:hover {
-  color: var(--text);
-  border-color: var(--border-strong);
-}
-.chip:active {
-  transform: scale(0.96);
-}
-.chip[aria-pressed='true'] {
-  background: var(--text);
-  border-color: var(--text);
-  color: var(--bg);
-}
-.chip__count {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  opacity: 0.6;
-}
-
 .search {
   position: relative;
   display: flex;
@@ -265,50 +225,6 @@
   .search kbd {
     display: none;
   }
-}
-
-/* ================================================================ /apps/ page */
-
-.apps-header {
-  position: sticky;
-  top: var(--banner-h);
-  z-index: 40;
-  height: var(--nav-h);
-  background: color-mix(in oklab, var(--bg) 92%, transparent);
-  border-bottom: 1px solid var(--border);
-}
-.apps-header__inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 100%;
-}
-.apps-header__actions {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-.apps-header__actions .link-arrow {
-  margin-right: 0.75rem;
-  font-size: 0.875rem;
-}
-.apps-header__actions .link-arrow:hover svg {
-  transform: translateX(-2px);
-}
-
-.apps-main {
-  position: relative;
-  min-height: calc(100dvh - var(--nav-h) - 90px);
-}
-.apps-main::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 420px;
-  background:
-    radial-gradient(60% 100% at 20% 0%, color-mix(in oklab, var(--accent) 16%, transparent), transparent 70%),
-    radial-gradient(50% 80% at 85% 0%, color-mix(in oklab, var(--accent-2) 12%, transparent), transparent 70%);
-  pointer-events: none;
 }
 
 .launchpad--page {

@@ -156,6 +156,11 @@ ul {
   border-radius: 6px;
 }
 
+/* No scrolling the page behind an open dialog (command palette, photo viewer). */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 section[id] {
   scroll-margin-top: calc(var(--banner-h) + var(--nav-h) + 8px);
 }
@@ -526,6 +531,47 @@ kbd,
   line-height: 1;
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
   font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', var(--font-sans);
+}
+
+/* Filter pills (launchpad, photos). */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 34px;
+  padding: 0 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    border-color 0.25s,
+    transform 0.3s var(--ease-spring);
+}
+.chip:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+.chip:active {
+  transform: scale(0.96);
+}
+.chip[aria-pressed='true'] {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+.chip__count {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  opacity: 0.6;
 }
 
 .toaster {

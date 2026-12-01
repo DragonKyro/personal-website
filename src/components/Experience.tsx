@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { experience } from '../content/experience';
 import { FileText } from 'lucide-react';
-import { BASE, site } from '../content/site';
+import { assetUrl, site } from '../content/site';
 import { Reveal, SectionHeading } from './ui';
 import './sections.css';
 
@@ -48,7 +48,7 @@ export function Experience() {
           title="Where I’ve been"
           action={
             site.resumeUrl && (
-              <a className="link-arrow" href={/^https?:/.test(site.resumeUrl) ? site.resumeUrl : `${BASE}${site.resumeUrl}`}>
+              <a className="link-arrow" href={assetUrl(site.resumeUrl)}>
                 <FileText /> Full résumé
               </a>
             )

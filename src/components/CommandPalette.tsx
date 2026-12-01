@@ -1,11 +1,13 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CalendarDays,
+  Camera,
   Copy,
   CornerDownLeft,
   FileText,
   Hash,
   House,
+  Mail,
   Moon,
   Palette,
   Rocket,
@@ -13,7 +15,7 @@ import {
   Sun,
 } from 'lucide-react';
 import { seasons } from '../content/seasons';
-import { APPS_PAGE, BASE, sections, site } from '../content/site';
+import { APPS_PAGE, BASE, PHOTOS_PAGE, assetUrl, emailAddress, sections, site } from '../content/site';
 import { useHostedApps } from '../lib/github';
 import { modKey, searchScore } from '../lib/text';
 import { usePalette, useSeason, useTheme, useToast } from '../shell/Shell';
@@ -73,6 +75,7 @@ export function CommandPalette() {
         run: ({ newTab }) => goToSection(s.id, newTab),
       })),
       { id: 'launchpad-page', group: 'Navigate', label: 'Launchpad page', hint: 'bookmarkable', icon: <Rocket />, keywords: ['apps', 'bookmark'], run: ({ newTab }) => go(APPS_PAGE, newTab) },
+      { id: 'photos-page', group: 'Navigate', label: 'Food & travel photos', hint: 'page', icon: <Camera />, keywords: ['photos', 'gallery', 'pictures', 'food', 'travel'], run: ({ newTab }) => go(PHOTOS_PAGE, newTab) },
     ];
 
     const appItems = apps.map<Item>((app) => ({
@@ -94,17 +97,24 @@ export function CommandPalette() {
         run: ({ newTab }) => go(s.href, newTab),
       })),
       {
+        id: 'email',
+        group: 'Links',
+        label: 'Send an email',
+        icon: <Mail />,
+        keywords: ['contact', 'mail', 'hello'],
+        run: () => (location.href = `mailto:${emailAddress()}`),
+      },
+      {
         id: 'copy-email',
         group: 'Links',
         label: 'Copy email address',
-        hint: site.email,
         icon: <Copy />,
         keywords: ['contact', 'mail'],
-        run: () => navigator.clipboard.writeText(site.email).then(() => toast('Email copied to clipboard')),
+        run: () => navigator.clipboard.writeText(emailAddress()).then(() => toast('Email copied to clipboard')),
       },
     ];
     if (site.resumeUrl) {
-      const href = /^https?:/.test(site.resumeUrl) ? site.resumeUrl : `${BASE}${site.resumeUrl}`;
+      const href = assetUrl(site.resumeUrl);
       links.push({ id: 'resume', group: 'Links', label: 'Résumé', icon: <FileText />, keywords: ['cv', 'resume'], run: ({ newTab }) => go(href, newTab) });
     }
 

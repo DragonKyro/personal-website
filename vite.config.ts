@@ -16,6 +16,7 @@ export default defineConfig({
       input: {
         main: page('./index.html'),
         apps: page('./apps/index.html'),
+        photos: page('./photos/index.html'),
       },
     },
   },

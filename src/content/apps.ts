@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import {
   Bird,
   Bomb,
+  Castle,
   Club,
   Flag,
   Ghost,
@@ -9,8 +10,11 @@ import {
   Hexagon,
   Layers,
   PartyPopper,
+  Rocket,
   Spade,
+  Squirrel,
   Swords,
+  TrainFront,
   TreeDeciduous,
   TreePalm,
   VenetianMask,
@@ -46,6 +50,24 @@ export interface HostedApp {
 }
 
 export const hostedApps: HostedApp[] = [
+  {
+    repo: 'ticket-to-ride',
+    title: 'Ticket to Ride',
+    blurb: 'Ticket to Ride, with every map.',
+    category: 'Board games',
+    icon: TrainFront,
+    hue: 0,
+    status: 'offline', // Hidden: Pages is on, but nothing has been deployed yet.
+  },
+  {
+    repo: 'root',
+    title: 'Root',
+    blurb: 'Root and its expansions.',
+    category: 'Board games',
+    icon: Squirrel,
+    hue: 30,
+    status: 'offline', // Hidden: Pages is on, but nothing has been deployed yet.
+  },
   {
     repo: 'catan',
     title: 'Catan',
@@ -140,7 +162,7 @@ export const hostedApps: HostedApp[] = [
     repo: 'turn-based-game',
     title: 'Gridfall',
     blurb: 'Advance Wars-style tactics with fog of war and online play.',
-    category: 'Tactics',
+    category: 'Strategy',
     icon: Flag,
     hue: 105,
   },
@@ -148,9 +170,25 @@ export const hostedApps: HostedApp[] = [
     repo: 'turn-based-game-personalized',
     title: 'Oath of Thorns',
     blurb: 'A Fire Emblem-style tactics RPG with a branching story.',
-    category: 'Tactics',
+    category: 'Strategy',
     icon: Swords,
     hue: 15,
+  },
+  {
+    repo: 'FTL',
+    title: 'Helixfall',
+    blurb: 'A story-driven starship roguelike, in the spirit of FTL.',
+    category: 'Strategy',
+    icon: Rocket,
+    hue: 262,
+  },
+  {
+    repo: 'tower-defense-game',
+    title: 'Realmguard',
+    blurb: 'A storybook tower defense: keep the realm’s beacons burning.',
+    category: 'Strategy',
+    icon: Castle,
+    hue: 40,
   },
   {
     repo: 'social-deduction',

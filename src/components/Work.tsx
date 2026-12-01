@@ -1,8 +1,7 @@
 import type { CSSProperties } from 'react';
 import { ArrowUpRight } from 'lucide-react';
-import { hostedApps } from '../content/apps';
 import { type Project, projects } from '../content/projects';
-import { BASE, site } from '../content/site';
+import { assetUrl, site } from '../content/site';
 import { useSpotlight, useTilt } from '../lib/motion';
 import { AppIcon } from './AppIcon';
 import { GitHubIcon, Reveal, SectionHeading, SpotlightRing } from './ui';
@@ -17,7 +16,7 @@ export function Work() {
           index="02"
           label="Work"
           title="Selected work"
-          description="A few things I’ve built — some for fun, some for class, all for learning something."
+          description="Research, coursework and side projects. The games have their own home in the Launchpad below."
           action={
             <a className="link-arrow" href={`https://github.com/${site.githubUser}`}>
               Everything on GitHub <ArrowUpRight />
@@ -39,13 +38,13 @@ export function Work() {
 function ProjectCard({ project, featured }: { project: Project; featured: boolean }) {
   const ref = useTilt<HTMLElement>(featured ? 2.5 : 4);
   const primary = project.live ?? project.source;
-  const image = project.image && (/^https?:/.test(project.image) ? project.image : `${BASE}${project.image}`);
+  const image = project.image && assetUrl(project.image);
 
   return (
     <article ref={ref} className={`project spotlight ${featured ? 'project--featured' : ''}`} data-spotlight>
       <SpotlightRing />
       <div className="project__cover">
-        {image ? <img src={image} alt="" loading="lazy" /> : <Cover cover={project.cover} />}
+        {image ? <img src={image} alt="" loading="lazy" /> : <Cover cover={project.cover} featured={featured} />}
       </div>
       <div className="project__body">
         <div className="project__meta">
@@ -83,26 +82,12 @@ function ProjectCard({ project, featured }: { project: Project; featured: boolea
   );
 }
 
-function Cover({ cover }: { cover: Project['cover'] }) {
-  if (cover === 'launchpad') {
-    const apps = hostedApps.filter((a) => !a.hidden && a.status !== 'offline').slice(0, 12);
-    return (
-      <div className="cover cover--launchpad">
-        <div className="cover__icons">
-          {apps.map((app, i) => (
-            <span key={app.repo} className="cover__icon" style={{ '--i': i } as CSSProperties}>
-              <AppIcon icon={app.icon} glyph={app.glyph} solid={app.solid} hue={app.hue} size={52} />
-            </span>
-          ))}
-        </div>
-      </div>
-    );
-  }
+function Cover({ cover, featured }: { cover: Project['cover']; featured: boolean }) {
   const { icon: Icon, hue, solid } = cover;
   return (
     <div className="cover cover--glyph" style={{ '--hue': hue } as CSSProperties}>
       <Icon className="cover__bg-icon" strokeWidth={1} fill={solid ? 'currentColor' : 'none'} aria-hidden />
-      <AppIcon icon={Icon} hue={hue} solid={solid} size={56} className="cover__badge" />
+      <AppIcon icon={Icon} hue={hue} solid={solid} size={featured ? 88 : 56} className="cover__badge" />
     </div>
   );
 }

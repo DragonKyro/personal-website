@@ -11,7 +11,8 @@ Kyle Lui's personal site plus a launchpad linking every GitHub Pages project und
 
 ## Layout
 
-- `index.html` and `apps/index.html` are two real Vite entries (`build.rolldownOptions.input`). `/apps/` is a clean bookmarkable URL on GitHub Pages without client routing or 404 tricks. Entries: `src/main.tsx`, `src/apps-main.tsx`.
+- `index.html`, `apps/index.html` and `photos/index.html` are real Vite entries (`build.rolldownOptions.input`), so `/apps/` and `/photos/` are clean URLs on GitHub Pages without client routing or 404 tricks. Entries are `src/main.tsx`, `src/apps-main.tsx` and `src/photos-main.tsx`. The two sub-pages share `<SubPage>` (`components/PageHeader.tsx`).
+- **Photos page.** `components/Gallery.tsx` renders `src/content/photos.json`, which is written by `npm run photos` (`scripts/add_photos.py`, Python + Pillow). The masonry deals photos into the shortest column using their stored width/height, and the viewer is a `<dialog>`. Don't hand-add images to `public/photos`: always go through the script, because it strips metadata.
 - `src/content/` holds all personal data and copy (site, apps, projects, experience, seasons). Content edits go here, not in components. Filler is marked `PLACEHOLDER`.
 - `src/shell/Shell.tsx` provides the theme, season, command-palette and toast contexts, and renders `<CommandPalette>` and `<Toaster>`. Both pages are wrapped in it.
 - `src/lib/`
@@ -37,7 +38,13 @@ Kyle Lui's personal site plus a launchpad linking every GitHub Pages project und
 - **Top offsets.** The fixed nav, mobile sheet, sticky apps header and `scroll-margin-top` all add `var(--banner-h)`. It's 0 unless the work-in-progress banner (`site.wipBanner`, `WipBanner.tsx`) is showing. Anything new pinned to the top needs the same offset.
 - **Fixed-position children** of an element with `backdrop-filter` or `transform` get trapped by it. That's why the mobile `.nav-sheet` is rendered outside `<header>`.
 - **Spotlight groups.** `useSpotlight` attaches to a stable element. Don't put the ref on something that is re-keyed (the launchpad grid is re-keyed to replay its entrance animation). Each card needs `className="spotlight"`, `data-spotlight` and a `<SpotlightRing />` as its first child. Don't give the card `overflow: hidden`, because that clips the 1px ring; clip inner parts instead, as `.project__cover` does.
+- **Selected work vs Launchpad.** `projects.ts` is for research, coursework and side projects. Never feature anything that's already in the launchpad (`apps.ts`): the user wants the two kept separate.
 - **Search.** `searchScore` requires every query word to match. Names are fuzzy-matched; long text is substring-only.
+- **Privacy.** The user asked to keep contact details away from spam scrapers, and the repo is public.
+  - No phone number or street address, anywhere.
+  - The email lives only as `site.email = { user, domain }` and is joined by `emailAddress()` inside click handlers. Never render it, put it in an `href`, or write it whole in any committed file, including docs. Check with `grep -rn "@gmail" src dist`.
+  - Photos are published only as resized copies with metadata stripped (Pillow: `ImageOps.exif_transpose`, then save a fresh image). Camera originals carry GPS, so never commit them. Gallery photos go through `npm run photos`; the originals live in the git-ignored `photo-inbox/`.
+  - Don't publish the résumé PDF as-is: it contains the phone number and address.
 
 ## Dependencies and the lockfile
 

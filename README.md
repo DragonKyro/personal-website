@@ -4,6 +4,7 @@ Kyle Lui's personal site, and the one bookmark for everything else I host.
 
 - **Home** — https://dragonkyro.github.io/personal-website/
 - **Launchpad** — https://dragonkyro.github.io/personal-website/apps/ (every GitHub Pages project, searchable)
+- **Food & Travel** — https://dragonkyro.github.io/personal-website/photos/
 
 Built with React 19, TypeScript and Vite. Deployed to GitHub Pages by GitHub Actions on every push to `master`.
 
@@ -21,13 +22,32 @@ Everything personal is in [`src/content/`](src/content/). Search for `PLACEHOLDE
 
 | File | What's in it |
 | --- | --- |
-| [`site.ts`](src/content/site.ts) | Work-in-progress banner (`wipBanner`, `null` removes it), name, hero text, about paragraphs, quick facts, "Now" list, email, socials, résumé, portrait |
-| [`projects.ts`](src/content/projects.ts) | "Selected work" cards. The first one is the large card; five fills the grid neatly |
+| [`site.ts`](src/content/site.ts) | Work-in-progress banner (`wipBanner`, `null` removes it), name, hero text, about paragraphs, quick facts, "Now" list, email (stored in two parts, see below), socials, résumé, portrait and avatar |
+| [`projects.ts`](src/content/projects.ts) | "Selected work" cards: research, coursework and side projects, never anything already in the launchpad. The first one is the large card; five fills the grid neatly |
 | [`experience.ts`](src/content/experience.ts) | Timeline entries, newest first |
 | [`apps.ts`](src/content/apps.ts) | Launchpad entries: title, blurb, category, icon, colour. `hidden: true` keeps one off the site; `status: 'offline'` hides it until it's deployed (delete that line once it's live) |
 | [`seasons.ts`](src/content/seasons.ts) | Seasonal themes and their dates. `seasonOverride` pins one |
 
-Images (portrait, project screenshots, résumé PDF) go in `public/` and are referenced by path, e.g. `portrait: 'portrait.jpg'`.
+Images (portrait, project screenshots, résumé PDF) go in `public/` and are referenced by path, e.g. `portrait: 'images/portrait.webp'`. Photos straight off a phone carry GPS coordinates and device details in their metadata, so only commit resized copies with the metadata stripped, never the camera originals.
+
+### Keeping personal details off the site
+
+- No phone number or street address anywhere. Location is shown as "New York area".
+- The email address never appears whole in the repo, the built JavaScript or the page, because spam scrapers look for `name@domain`. It's stored as `email: { user, domain }` in `site.ts` and only joined when a visitor clicks **Say hello** or **Copy email**.
+- If you add a downloadable résumé, export a version without your phone number and address.
+
+### Food & travel photos
+
+1. Put photos in `photo-inbox/` (git-ignored, so originals never reach GitHub). A sub-folder becomes the place label:
+   ```
+   photo-inbox/travel/Porto, Portugal/IMG_0001.jpg
+   photo-inbox/food/Tokyo, Japan/ramen.jpg
+   photo-inbox/food/dumplings.jpg
+   ```
+2. Run `npm run photos`. It needs Python with Pillow (`pip install pillow`). Each photo is rebuilt from its pixels alone, so GPS, camera details and all other metadata are dropped and only the month taken is kept. The script writes 1600 px and 800 px WebP copies to `public/photos/` and adds entries to [`src/content/photos.json`](src/content/photos.json).
+3. Optionally fill in a `caption`, fix a `place`, or set `"hidden": true` in `photos.json`. Re-running the script skips photos it has already added and keeps your captions.
+
+HEIC isn't supported, so export those as JPEG first. Photos saved from Instagram are already JPEG.
 
 ### Seasons
 

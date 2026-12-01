@@ -1,0 +1,282 @@
+.gallery {
+  padding-block: clamp(2.5rem, 7vw, 4.5rem) 5rem;
+}
+
+.gallery__title {
+  font-size: clamp(2.75rem, 7vw, 4.5rem);
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+.gallery__desc {
+  margin-top: 0.9rem;
+  font-size: 1.05rem;
+  color: var(--text-muted);
+}
+.gallery__stats {
+  margin-top: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-faint);
+}
+.gallery__filters {
+  margin: 2rem 0 1.5rem;
+}
+
+/* ---------------------------------------------------------------- grid */
+
+.gallery__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+.gallery__col {
+  display: grid;
+  gap: 1rem;
+}
+
+.photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  cursor: zoom-in;
+  opacity: 0;
+  animation: photo-in 0.7s var(--ease-out) both paused;
+  animation-delay: calc(var(--i) * 45ms);
+}
+.gallery__grid.is-in .photo {
+  animation-play-state: running;
+}
+@keyframes photo-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s var(--ease-out);
+}
+.photo:hover img {
+  transform: scale(1.04);
+}
+
+/* Bottom shade so the labels read on any photo; fades in fully on hover. */
+.photo::after {
+  content: '';
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.6));
+  opacity: 0.55;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+.photo:hover::after,
+.photo:focus-visible::after {
+  opacity: 1;
+}
+
+.photo__label {
+  position: absolute;
+  left: 0.65rem;
+  bottom: 0.65rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: calc(100% - 1.3rem);
+  padding: 0.25rem 0.6rem 0.25rem 0.5rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.5);
+  color: #fff;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.photo__label svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
+}
+.photo__caption {
+  position: absolute;
+  left: 0.8rem;
+  right: 0.8rem;
+  bottom: 2.6rem;
+  z-index: 1;
+  color: #fff;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  text-align: left;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.35s,
+    transform 0.45s var(--ease-out);
+}
+.photo:hover .photo__caption,
+.photo:focus-visible .photo__caption {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------------------------------------------------------------- empty */
+
+.gallery__empty {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: 5rem 1rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  color: var(--text-muted);
+  text-align: center;
+}
+.gallery__empty svg {
+  width: 28px;
+  height: 28px;
+  color: var(--text-faint);
+}
+.gallery__dev {
+  max-width: 34rem;
+  font-size: 0.85rem;
+  color: var(--text-faint);
+}
+.gallery__dev code {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* ---------------------------------------------------------------- viewer
+   Always dark (it's for looking at photos); no backdrop-filter (see CLAUDE.md). */
+
+.lightbox {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: clamp(1rem, 4vw, 3rem) clamp(3.5rem, 7vw, 5.5rem);
+  border: 0;
+  background: transparent;
+  color: #fff;
+  opacity: 0;
+  transition:
+    opacity 0.25s,
+    overlay 0.25s allow-discrete,
+    display 0.25s allow-discrete;
+}
+.lightbox[open] {
+  display: grid;
+  place-items: center;
+  opacity: 1;
+}
+@starting-style {
+  .lightbox[open] {
+    opacity: 0;
+  }
+}
+.lightbox::backdrop {
+  background: rgb(8 8 10 / 0.94);
+}
+
+.lightbox__figure {
+  display: grid;
+  justify-items: center;
+  gap: 0.9rem;
+  max-width: 100%;
+  margin: 0;
+}
+.lightbox__img {
+  width: auto;
+  height: auto;
+  max-width: min(100%, 1600px);
+  max-height: calc(100dvh - 9rem);
+  border-radius: var(--radius);
+  user-select: none;
+  animation: lightbox-in 0.35s var(--ease-out);
+}
+@keyframes lightbox-in {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+.lightbox__caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.35rem 0.9rem;
+  font-size: 0.9rem;
+  color: rgb(255 255 255 / 0.85);
+  text-align: center;
+}
+.lightbox__place {
+  font-weight: 600;
+  color: #fff;
+}
+.lightbox__meta {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: rgb(255 255 255 / 0.55);
+}
+
+.lightbox__btn {
+  position: fixed;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+  transition: background-color 0.2s;
+}
+.lightbox__btn:hover {
+  background: rgb(255 255 255 / 0.2);
+}
+.lightbox__btn svg {
+  width: 20px;
+  height: 20px;
+}
+.lightbox__close {
+  top: 1rem;
+  right: 1rem;
+}
+.lightbox__prev,
+.lightbox__next {
+  top: 50%;
+  translate: 0 -50%;
+}
+.lightbox__prev {
+  left: clamp(0.5rem, 2vw, 1.5rem);
+}
+.lightbox__next {
+  right: clamp(0.5rem, 2vw, 1.5rem);
+}
+
+@media (max-width: 560px) {
+  .lightbox {
+    padding-inline: 0.75rem;
+  }
+  .lightbox__prev,
+  .lightbox__next {
+    top: auto;
+    bottom: 1rem;
+    translate: none;
+  }
+}

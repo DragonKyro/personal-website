@@ -11,7 +11,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "postinstall": "node scripts/public-lockfile.mjs",
-    "check:lockfile": "node scripts/public-lockfile.mjs --check"
+    "check:lockfile": "node scripts/public-lockfile.mjs --check",
+    "photos": "python scripts/add_photos.py"
   },
   "dependencies": {
     "lucide-react": "^1.73.0",

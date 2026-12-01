@@ -1,0 +1,43 @@
+/* Header + main wrapper shared by the /apps/ and /photos/ pages. */
+
+.page-header {
+  position: sticky;
+  top: var(--banner-h);
+  z-index: 40;
+  height: var(--nav-h);
+  background: color-mix(in oklab, var(--bg) 92%, transparent);
+  border-bottom: 1px solid var(--border);
+}
+.page-header__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+}
+.page-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.page-header__actions .link-arrow {
+  margin-right: 0.75rem;
+  font-size: 0.875rem;
+}
+.page-header__actions .link-arrow:hover svg {
+  transform: translateX(-2px);
+}
+
+.page-main {
+  position: relative;
+  min-height: calc(100dvh - var(--nav-h) - 90px);
+}
+.page-main::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 420px;
+  background:
+    radial-gradient(60% 100% at 20% 0%, color-mix(in oklab, var(--accent) 16%, transparent), transparent 70%),
+    radial-gradient(50% 80% at 85% 0%, color-mix(in oklab, var(--accent-2) 12%, transparent), transparent 70%);
+  pointer-events: none;
+}

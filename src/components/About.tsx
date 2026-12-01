@@ -1,4 +1,4 @@
-import { BASE, site } from '../content/site';
+import { assetUrl, site } from '../content/site';
 import { useTilt } from '../lib/motion';
 import { Reveal, SectionHeading } from './ui';
 import './sections.css';
@@ -50,12 +50,12 @@ export function About() {
 
 function Portrait() {
   const ref = useTilt<HTMLDivElement>(8);
-  const src = site.portrait && (/^https?:/.test(site.portrait) ? site.portrait : `${BASE}${site.portrait}`);
+  const src = site.portrait && assetUrl(site.portrait);
   return (
-    <div ref={ref} className="portrait">
+    <div ref={ref} className={`portrait ${src ? 'portrait--photo' : ''}`}>
       <div className="portrait__inner">
         {src ? (
-          <img src={src} alt={site.name} loading="lazy" />
+          <img src={src} alt={site.name} width={960} height={1280} loading="lazy" decoding="async" />
         ) : (
           <span className="portrait__monogram" aria-hidden>
             {site.initials}

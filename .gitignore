@@ -12,6 +12,9 @@
 /build
 /dist
 
+# camera originals for `npm run photos` (they carry GPS); only the processed copies are committed
+/photo-inbox/
+
 # misc
 .DS_Store
 .env.local

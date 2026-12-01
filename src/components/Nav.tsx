@@ -1,6 +1,6 @@
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
-import { sections } from '../content/site';
+import { PHOTOS_PAGE, sections } from '../content/site';
 import { Brand, PaletteButton, ThemeToggle } from './ui';
 import './Nav.css';
 
@@ -103,6 +103,11 @@ export function Nav() {
                     </a>
                   </li>
                 ))}
+                <li>
+                  <a href={PHOTOS_PAGE} data-id="photos" onMouseEnter={() => setHovered('photos')}>
+                    Photos
+                  </a>
+                </li>
               </ul>
             </div>
           </nav>
@@ -124,7 +129,7 @@ export function Nav() {
         </div>
       </header>
 
-      {/* Outside <header>: its backdrop-filter would trap this fixed sheet inside the 64px bar. */}
+      {/* Outside <header>, so a backdrop-filter or transform on the header can never trap this fixed sheet. */}
       <div id="mobile-menu" className={`nav-sheet ${menuOpen ? 'is-open' : ''}`} inert={!menuOpen}>
         <ul>
           {sections.map((s, i) => (
@@ -135,6 +140,12 @@ export function Nav() {
               </a>
             </li>
           ))}
+          <li style={{ '--i': sections.length } as CSSProperties}>
+            <a href={PHOTOS_PAGE}>
+              <span className="nav-sheet__index">0{sections.length + 1}</span>
+              Photos
+            </a>
+          </li>
         </ul>
       </div>
     </>
