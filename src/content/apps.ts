@@ -53,20 +53,18 @@ export const hostedApps: HostedApp[] = [
   {
     repo: 'ticket-to-ride',
     title: 'Ticket to Ride',
-    blurb: 'Ticket to Ride, with every map.',
+    blurb: 'Every map and expansion, vs bots, hot-seat or online.',
     category: 'Board games',
     icon: TrainFront,
     hue: 0,
-    status: 'offline', // Hidden: Pages is on, but nothing has been deployed yet.
   },
   {
     repo: 'root',
     title: 'Root',
-    blurb: 'Root and its expansions.',
+    blurb: 'The woodland war game and its expansions, vs bots or online.',
     category: 'Board games',
     icon: Squirrel,
     hue: 30,
-    status: 'offline', // Hidden: Pages is on, but nothing has been deployed yet.
   },
   {
     repo: 'catan',
